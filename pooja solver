@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pooja Solver</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Bubblegum Sans', cursive;
+      background: linear-gradient(to top, #0b0c36, #1a237e);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 480px;
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      animation: pop 0.4s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 28px;
+      color: #000;
+    }
+
+    h2 a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #4facfe;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      background: #4facfe;
+      border: none;
+      font-size: 17px;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #2d8dfc;
+    }
+
+    #output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      min-height: 60px;
+      text-align: left;
+      font-size: 16px;
+      white-space: pre-wrap;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    .credit {
+      margin-top: 15px;
+      font-size: 12px;
+      opacity: 0.6;
+      color: #000;
+    }
+
+    .floating-questions {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .question {
+      position: absolute;
+      color: rgba(255,255,255,0.8);
+      font-size: 20px;
+      white-space: nowrap;
+      animation: floatX 6s linear infinite, floatY 8s linear infinite;
+    }
+
+    @keyframes floatX {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(50px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes floatY {
+      0% { transform: translateY(100%); }
+      100% { transform: translateY(-10%); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="floating-questions" id="floatingQuestions"></div>
+
+<div class="card">
+  <h2><a href="index.html">Pooja Solver</a></h2>
+  <input id="question" placeholder="Enter any math question..." />
+  <button onclick="solve()">Solve</button>
+  <div id="output"></div>
+  <div class="credit">Created by Daksh</div>
+</div>
+
+<script>
+const questionsArray = [
+  '5+5', '12/4', '√16', '10%', '7*8', 'In how many ways?', '6^2', '3+4*2'
+];
+
+const container = document.getElementById('floatingQuestions');
+for(let i=0;i<15;i++){
+  const span = document.createElement('span');
+  span.className = 'question';
+  span.style.left = Math.random()*90 + '%';
+  span.style.top = Math.random()*90 + '%';
+  span.style.fontSize = 16 + Math.random()*14 + 'px';
+  span.innerText = questionsArray[Math.floor(Math.random()*questionsArray.length)];
+  span.style.animationDuration = 6 + Math.random()*4 + 's';
+  container.appendChild(span);
+}
+
+function solve() {
+  const q = document.getElementById("question").value.trim();
+  const out = document.getElementById("output");
+
+  if (!q) return (out.innerText = "Please enter a question.");
+
+  if (q.includes("%")) {
+    try { const cleaned = q.replace(/%/g, "*0.01"); out.innerText = Function("return "+cleaned)(); return; } catch{}
+  }
+
+  if (q.toLowerCase().includes("root") || q.includes('√')) {
+    const num = parseFloat(q.replace(/[^0-9.]/g, ""));
+    if(!isNaN(num)){ out.innerText = Math.sqrt(num); return; }
+  }
+
+  if (q.toLowerCase().includes("arranged") || q.toLowerCase().includes("permutation")) {
+    const word = q.match(/'(.*?)'/);
+    if(word){
+      const w=word[1];
+      const freq={}; for(let ch of w) freq[ch]=(freq[ch]||0)+1;
+      const fact = n => (n<=1?1:n*fact(n-1));
+      let total=fact(w.length); for(let k in freq) total/=fact(freq[k]);
+      out.innerText = total; return;
+    }
+  }
+
+  try{ if(/^[0-9+\-*/ ().^√]+$/.test(q)) out.innerText = Function("return "+q.replace('^','**'))();
+  }catch{}
+
+  out.innerText = "I can solve math, percentage, root, permutations, and numeric questions. Try another one!";
+}
+</script>
+
+</body>
+</html>
